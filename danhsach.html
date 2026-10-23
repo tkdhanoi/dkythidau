@@ -6,6 +6,8 @@
     <title>Danh Sách Đăng Ký Thi Đấu</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Bổ sung thư viện SheetJS đọc/xuất Excel để nút tải file hoạt động -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
         :root {
@@ -18,118 +20,28 @@
             --text-color: #333333;
             --border-color: #dee2e6;
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
         body { background-color: var(--bg-body); color: var(--text-color); padding: 10px; line-height: 1.2; }
         .container { max-width: 1450px; margin: 0 auto; }
-
-        .header {
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
-            color: #fff;
-            padding: 12px 15px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            margin-bottom: 15px;
-        }
-
-        .header h1 { font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
-            margin-bottom: 15px;
-        }
-
-        .stat-card {
-            background: var(--card-bg);
-            padding: 12px 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-left: 4px solid var(--accent-color);
-        }
-
-        .stat-card.card-total { border-left-color: #0d6efd; }
-        .stat-card.card-male { border-left-color: #0284c7; }
-        .stat-card.card-female { border-left-color: #d63384; }
-        .stat-card.card-club { border-left-color: #198754; }
-
+        .header { background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%); color: #fff; padding: 12px 15px; border-radius: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .header h1 { font-size: 22px; font-weight: 700; text-transform: uppercase; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .stat-card { background: var(--card-bg); padding: 12px 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--accent-color); }
         .stat-info h3 { font-size: 24px; font-weight: 700; color: #1e293b; margin-top: 2px; }
-        .stat-info p { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-info p { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
         .stat-icon { font-size: 26px; }
-
-        .section-card {
-            background: var(--card-bg);
-            border-radius: 8px;
-            padding: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .section-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 8px;
-        }
-
+        .section-card { background: var(--card-bg); border-radius: 8px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .section-title { font-size: 15px; font-weight: 700; color: var(--primary-color); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
         .btn-group { display: flex; gap: 8px; align-items: center; }
-
-        .btn {
-            border: none; padding: 8px 14px;
-            font-size: 13px; font-weight: 600;
-            border-radius: 6px; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 6px;
-            transition: all 0.2s;
-        }
-
+        .btn { border: none; padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
         .btn-success { background-color: var(--success-color); color: white; }
         .btn-primary { background-color: var(--accent-color); color: white; }
-        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-
         .sync-status { font-size: 12px; color: #64748b; margin-right: 5px; font-style: italic; }
-
-        .table-responsive {
-            width: 100%;
-            overflow: auto;
-            max-height: 550px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-        }
-
+        .table-responsive { width: 100%; overflow: auto; max-height: 550px; border: 1px solid var(--border-color); border-radius: 6px; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th {
-            background-color: #f1f5f9;
-            color: #334155;
-            font-weight: 700;
-            text-transform: uppercase;
-            padding: 10px;
-            border-bottom: 2px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-            text-align: center;
-            white-space: nowrap;
-            position: sticky; top: 0; z-index: 10;
-        }
-
-        td {
-            padding: 8px 10px;
-            border-bottom: 1px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
+        th { background-color: #f1f5f9; color: #334155; font-weight: 700; text-transform: uppercase; padding: 10px; border-bottom: 2px solid var(--border-color); border-right: 1px solid var(--border-color); text-align: center; white-space: nowrap; position: sticky; top: 0; z-index: 10; }
+        td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
         tr:nth-child(even) { background-color: #f8fafc; }
-        tr:hover { background-color: #f1f5f9; }
-
         .stt-col { text-align: center; font-weight: bold; width: 45px; }
         .text-center { text-align: center; }
         .badge-club { background-color: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
@@ -144,53 +56,32 @@
         <h1><i class="fa-solid fa-list-check"></i> DANH SÁCH ĐĂNG KÝ</h1>
     </div>
 
-    <!-- Thống kê -->
     <div class="stats-grid">
-        <div class="stat-card card-total">
-            <div class="stat-info">
-                <p>Tổng VĐV Đăng Ký</p>
-                <h3 id="statTotal">0</h3>
-            </div>
+        <div class="stat-card">
+            <div class="stat-info"><p>Tổng VĐV Đăng Ký</p><h3 id="statTotal">0</h3></div>
             <i class="fa-solid fa-users stat-icon" style="color: #0d6efd;"></i>
         </div>
-
-        <div class="stat-card card-male">
-            <div class="stat-info">
-                <p>VĐV Nam</p>
-                <h3 id="statMale">0</h3>
-            </div>
+        <div class="stat-card">
+            <div class="stat-info"><p>VĐV Nam</p><h3 id="statMale">0</h3></div>
             <i class="fa-solid fa-mars stat-icon" style="color: #0284c7;"></i>
         </div>
-
-        <div class="stat-card card-female">
-            <div class="stat-info">
-                <p>VĐV Nữ</p>
-                <h3 id="statFemale">0</h3>
-            </div>
+        <div class="stat-card">
+            <div class="stat-info"><p>VĐV Nữ</p><h3 id="statFemale">0</h3></div>
             <i class="fa-solid fa-venus stat-icon" style="color: #d63384;"></i>
         </div>
-
-        <div class="stat-card card-club">
-            <div class="stat-info">
-                <p>Đơn Vị / CLB</p>
-                <h3 id="statClubs">0</h3>
-            </div>
+        <div class="stat-card">
+            <div class="stat-info"><p>Đơn Vị / CLB</p><h3 id="statClubs">0</h3></div>
             <i class="fa-solid fa-shield-halved stat-icon" style="color: #198754;"></i>
         </div>
     </div>
 
-    <!-- Bảng Dữ Liệu -->
     <div class="section-card">
         <div class="section-title">
             <span><i class="fa-solid fa-table"></i> Danh Sách Chi Tiết</span>
             <div class="btn-group">
                 <span id="syncStatus" class="sync-status"></span>
-                <button class="btn btn-primary" onclick="loadDataFromSheet(true)">
-                    <i id="syncIcon" class="fa-solid fa-rotate"></i> Tải Lại Dữ Liệu
-                </button>
-                <button class="btn btn-success" onclick="downloadExcel()">
-                    <i class="fa-solid fa-file-excel"></i> Xuất Excel
-                </button>
+                <button class="btn btn-primary" onclick="loadData(true)"><i id="syncIcon" class="fa-solid fa-rotate"></i> Tải Lại</button>
+                <button class="btn btn-success" onclick="downloadExcel()"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
             </div>
         </div>
 
@@ -209,10 +100,11 @@
                         <th>QUYỀN CÁ NHÂN</th>
                         <th>QUYỀN ĐÔI</th>
                         <th>QUYỀN ĐỒNG ĐỘI</th>
+                        <th>BIỂU DIỄN ĐỒNG ĐỘI</th>
                     </tr>
                 </thead>
                 <tbody id="tbData">
-                    <tr><td colspan="11" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+                    <tr><td colspan="12" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -221,60 +113,26 @@
 
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0f8TgBhvr5ML6qJkoqsO_abo9ZKzWEDDdz5ibOQHaQzGIVgfaAUjyH_-686F2R8px/exec?action=getRegistrations";
-const CACHE_KEY = "CACHE_REGISTRATION_DATA";
+    let registrationData = [];
 
-let registrationData = [];
-
-// Thiết lập Kênh đồng bộ Realtime giữa các tab cùng trình duyệt
-const syncChannel = new BroadcastChannel('registration_sync_channel');
-
-syncChannel.onmessage = (event) => {
-    if (event.data && event.data.type === 'NEW_REGISTRATION') {
-        // Cập nhật giao diện lập tức không cần chờ network
-        const newItems = event.data.items || [];
-        registrationData = [...registrationData, ...newItems];
-        
-        // Ghi đè vào Cache trình duyệt
-        localStorage.setItem(CACHE_KEY, JSON.stringify(registrationData));
-        
-        // Vẽ lại giao diện
-        renderTable(registrationData);
-        updateStatistics(registrationData);
-        
-        document.getElementById('syncStatus').innerText = 'Đã nhận đăng ký mới (Realtime)';
-    }
-};
-
-window.onload = function() {
-    // 1. Đọc từ Local Cache để hiển thị trong 0.1 giây
-    const cachedData = localStorage.getItem(CACHE_KEY);
-    if (cachedData) {
-        try {
-            registrationData = JSON.parse(cachedData);
-            renderTable(registrationData);
-            updateStatistics(registrationData);
-            
-        } catch (e) {
-            console.error("Lỗi đọc cache:", e);
+    window.onload = function() {
+        const cached = localStorage.getItem("CACHE_DATA");
+        if (cached) {
+            try {
+                registrationData = JSON.parse(cached);
+                render(registrationData);
+                document.getElementById('syncStatus').innerText = 'Dữ liệu bộ nhớ tạm';
+            } catch (e) {}
         }
-    }
-    
-    // 2. Tải dữ liệu chính thức từ Sheet
-    loadDataFromSheet(false);
-
-    // 3. Tự động đồng bộ ngầm định kỳ 30 giây (Auto-polling)
-    setInterval(() => {
-        loadDataFromSheet(false);
-    }, 30000);
-};
+        loadData(false);
+    };
 
     function formatDate(val) {
-        if (!val) return '---';
+        if (!val) return '';
         let strVal = String(val).trim();
-        if (!strVal) return '---';
+        if (!strVal) return '';
 
-        if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(strVal)) return strVal;
-        if (/^\d{4}$/.test(strVal)) return strVal;
+        if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(strVal) || /^\d{4}$/.test(strVal)) return strVal;
 
         let cleanedStr = strVal.replace(/\s*\(.*?\)/, '');
         let d = new Date(cleanedStr);
@@ -288,130 +146,116 @@ window.onload = function() {
         return strVal;
     }
 
-    function updateStatistics(dataList) {
-        document.getElementById('statTotal').innerText = dataList.length;
-
-        let maleCount = 0;
-        let femaleCount = 0;
-        const uniqueClubs = new Set();
-
-        dataList.forEach(item => {
-            const g = (item.gender || '').toString().trim().toLowerCase();
-            if (g === 'nam') maleCount++;
-            else if (g === 'nữ' || g === 'nu') femaleCount++;
-
-            const club = (item.club || '').toString().trim();
-            if (club && club !== '---') uniqueClubs.add(club);
-        });
-
-        document.getElementById('statMale').innerText = maleCount;
-        document.getElementById('statFemale').innerText = femaleCount;
-        document.getElementById('statClubs').innerText = uniqueClubs.size;
-    }
-
-    async function loadDataFromSheet(isManualRefresh = false) {
-        const syncStatus = document.getElementById('syncStatus');
-        const syncIcon = document.getElementById('syncIcon');
-        const tbody = document.getElementById('tbData');
-
-        // Nếu chưa có cache hoặc người dùng chủ động click Refresh
-        if (registrationData.length === 0 || isManualRefresh) {
-            tbody.innerHTML = '<tr><td colspan="11" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Tải dữ liệu...</td></tr>';
+    async function loadData(isManual) {
+        const status = document.getElementById('syncStatus');
+        const icon = document.getElementById('syncIcon');
+        if (registrationData.length === 0 || isManual) {
+            document.getElementById('tbData').innerHTML = '<tr><td colspan="12" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
         }
-
-        
+        icon.classList.add('fa-spin');
+        status.innerText = 'Đang đồng bộ...';
 
         try {
-            const response = await fetch(SCRIPT_URL);
-            const resData = await response.json();
-
-            if (resData.status === "success") {
-                registrationData = resData.data || [];
-                
-                // Lưu cache mới
-                localStorage.setItem(CACHE_KEY, JSON.stringify(registrationData));
-
-                renderTable(registrationData);
-                updateStatistics(registrationData);
-                
-            } else {
-                throw new Error(resData.message || "Lỗi không xác định");
-            }
-        } catch (error) {
-            console.error('Lỗi kết nối Google Sheet:', error);
-            if (registrationData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="empty-row" style="color: red;">Không thể tải dữ liệu. Vui lòng thử lại!</td></tr>`;
-            }
-            syncStatus.innerText = 'Lỗi đồng bộ';
+            const res = await fetch(SCRIPT_URL);
+            const data = await res.json();
+            if (data.status === "success") {
+                registrationData = data.data || [];
+                localStorage.setItem("CACHE_DATA", JSON.stringify(registrationData));
+                render(registrationData);
+                status.innerText = 'Đã cập nhật mới nhất';
+            } else { throw new Error(); }
+        } catch (e) {
+            document.getElementById('tbData').innerHTML = `<tr><td colspan="12" class="empty-row" style="color: red;">Không thể tải dữ liệu!</td></tr>`;
+            status.innerText = 'Lỗi đồng bộ';
         } finally {
-            syncIcon.classList.remove('fa-spin');
+            icon.classList.remove('fa-spin');
         }
     }
 
-    // Tối ưu DOM rendering cực nhanh với Array.map + join
-    function renderTable(dataList) {
+    function render(data) {
         const tbody = document.getElementById('tbData');
-
-        if (dataList.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="11" class="empty-row">Chưa có dữ liệu đăng ký.</td></tr>';
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="12" class="empty-row">Chưa có dữ liệu đăng ký.</td></tr>';
+            document.getElementById('statTotal').innerText = 0;
+            document.getElementById('statMale').innerText = 0;
+            document.getElementById('statFemale').innerText = 0;
+            document.getElementById('statClubs').innerText = 0;
             return;
         }
 
-        const htmlRows = dataList.map((item, index) => `
-            <tr>
-                <td class="stt-col">${index + 1}</td>
-                <td><span class="badge-club">${item.club || '---'}</span></td>
-                <td class="code-val">${item.id || '---'}</td>
-                <td><strong>${item.name || '---'}</strong></td>
-                <td class="text-center">${formatDate(item.birthYear)}</td>
-                <td class="text-center">${item.gender || '---'}</td>
-                <td class="text-center">${item.rank || '---'}</td>
-                <td>${item.doiKhang || '---'}</td>
-                <td>${item.quyenCaNhan || '---'}</td>
-                <td>${item.quyenDoi || '---'}</td>
-                <td>${item.quyenDongDoi || '---'}</td>
-            </tr>
-        `).join('');
+        let m = 0, f = 0;
+        const clubs = new Set();
 
-        tbody.innerHTML = htmlRows;
+        tbody.innerHTML = data.map((item, idx) => {
+            const gender = (item.gender || '').trim().toLowerCase();
+            if (gender === 'nam') m++;
+            else if (gender === 'nữ' || gender === 'nu') f++;
+            if (item.club) clubs.add(item.club.trim());
+
+            return `
+                <tr>
+                    <td class="stt-col">${idx + 1}</td>
+                    <td><span class="badge-club">${item.club || ''}</span></td>
+                    <td class="code-val">${item.id || ''}</td>
+                    <td><strong>${item.name || ''}</strong></td>
+                    <td class="text-center">${formatDate(item.birthYear)}</td>
+                    <td class="text-center">${item.gender || ''}</td>
+                    <td class="text-center">${item.rank || ''}</td>
+                    <td>${item.doiKhang || ''}</td>
+                    <td>${item.quyenCaNhan || ''}</td>
+                    <td>${item.quyenDoi || ''}</td>
+                    <td>${item.quyenDongDoi || ''}</td>
+                    <td>${item.bieuDienDongDoi || ''}</td>
+                </tr>
+            `;
+        }).join('');
+
+        document.getElementById('statTotal').innerText = data.length;
+        document.getElementById('statMale').innerText = m;
+        document.getElementById('statFemale').innerText = f;
+        document.getElementById('statClubs').innerText = clubs.size;
     }
 
     function downloadExcel() {
-        if (registrationData.length === 0) {
-            alert("Không có dữ liệu để xuất Excel!");
-            return;
+        if (registrationData.length === 0) { 
+            alert("Không có dữ liệu để xuất Excel!"); 
+            return; 
         }
 
-        let csvContent = "\uFEFF";
-        csvContent += "STT,ĐƠN VỊ / CLB,MÃ HỘI VIÊN,HỌ TÊN,NĂM SINH,GIỚI TÍNH,CẤP / ĐẲNG,ĐỐI KHÁNG,QUYỀN CÁ NHÂN,QUYỀN ĐÔI,QUYỀN ĐỒNG ĐỘI\n";
+        const headers = [
+            "STT", "ĐƠN VỊ / CLB", "MÃ HỘI VIÊN", "HỌ TÊN", "NĂM SINH", 
+            "GIỚI TÍNH", "CẤP / ĐẲNG", "ĐỐI KHÁNG", "QUYỀN CÁ NHÂN", 
+            "QUYỀN ĐÔI", "QUYỀN ĐỒNG ĐỘI", "BIỂU DIỄN ĐỒNG ĐỘI"
+        ];
 
-        registrationData.forEach((item, index) => {
-            const row = [
-                index + 1,
-                `"${(item.club || '').replace(/"/g, '""')}"`,
-                `"'${(item.id || '').replace(/"/g, '""')}"`,
-                `"${(item.name || '').replace(/"/g, '""')}"`,
-                `"'${formatDate(item.birthYear)}"`,
-                `"${(item.gender || '').replace(/"/g, '""')}"`,
-                `"${(item.rank || '').replace(/"/g, '""')}"`,
-                `"${(item.doiKhang || '').replace(/"/g, '""')}"`,
-                `"${(item.quyenCaNhan || '').replace(/"/g, '""')}"`,
-                `"${(item.quyenDoi || '').replace(/"/g, '""')}"`,
-                `"${(item.quyenDongDoi || '').replace(/"/g, '""')}"`
-            ];
-            csvContent += row.join(",") + "\n";
-        });
+        const rows = registrationData.map((item, i) => [
+            i + 1,
+            item.club || '',
+            item.id || '',
+            item.name || '',
+            formatDate(item.birthYear),
+            item.gender || '',
+            item.rank || '',
+            item.doiKhang || '',
+            item.quyenCaNhan || '',
+            item.quyenDoi || '---',
+            item.quyenDongDoi || '',
+            item.bieuDienDongDoi || ''
+        ]);
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.setAttribute("href", url);
-        link.setAttribute("download", "DanhSach_DangKy_ChiTiet.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const wsData = [headers, ...rows];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+        ws['!cols'] = [
+            { wch: 6 }, { wch: 20 }, { wch: 15 }, { wch: 22 }, 
+            { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 18 }, 
+            { wch: 18 }, { wch: 15 }, { wch: 18 }, { wch: 20 }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Danh_Sach_Dang_Ky");
+        XLSX.writeFile(wb, "DanhSach_DangKy.xlsx");
     }
 </script>
-
 </body>
 </html>
