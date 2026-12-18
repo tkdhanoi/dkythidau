@@ -6,7 +6,6 @@
     <title>Danh Sách Đăng Ký Thi Đấu</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <!-- Bổ sung thư viện SheetJS đọc/xuất Excel để nút tải file hoạt động -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
@@ -27,7 +26,7 @@
         .header h1 { font-size: 22px; font-weight: 700; text-transform: uppercase; }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 15px; }
         .stat-card { background: var(--card-bg); padding: 12px 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--accent-color); }
-        .stat-info h3 { font-size: 24px; font-weight: 700; color: #1e293b; margin-top: 2px; }
+        .stat-info h3 { font-size: 28px; font-weight: 700; color: #1e293b; margin-top: 2px; }
         .stat-info p { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
         .stat-icon { font-size: 26px; }
         .section-card { background: var(--card-bg); border-radius: 8px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
@@ -45,7 +44,6 @@
         .stt-col { text-align: center; font-weight: bold; width: 45px; }
         .text-center { text-align: center; }
         .badge-club { background-color: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
-        .code-val { color: var(--accent-color); font-weight: 700; }
         .empty-row { text-align: center; color: #64748b; font-style: italic; padding: 20px !important; }
     </style>
 </head>
@@ -58,7 +56,7 @@
 
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-info"><p>Tổng VĐV Đăng Ký</p><h3 id="statTotal">0</h3></div>
+            <div class="stat-info"><p>Tổng số VĐV</p><h3 id="statTotal">0</h3></div>
             <i class="fa-solid fa-users stat-icon" style="color: #0d6efd;"></i>
         </div>
         <div class="stat-card">
@@ -70,7 +68,7 @@
             <i class="fa-solid fa-venus stat-icon" style="color: #d63384;"></i>
         </div>
         <div class="stat-card">
-            <div class="stat-info"><p>Đơn Vị / CLB</p><h3 id="statClubs">0</h3></div>
+            <div class="stat-info"><p>CÂU LẠC BỘ</p><h3 id="statClubs">0</h3></div>
             <i class="fa-solid fa-shield-halved stat-icon" style="color: #198754;"></i>
         </div>
     </div>
@@ -90,12 +88,10 @@
                 <thead>
                     <tr>
                         <th class="stt-col">STT</th>
-                        <th>ĐƠN VỊ / CLB</th>
-                        <th>MÃ HỘI VIÊN</th>
+                        <th>CÂU LẠC BỘ</th>
                         <th>HỌ TÊN</th>
                         <th>NĂM SINH</th>
                         <th>GIỚI TÍNH</th>
-                        <th>CẤP / ĐẲNG</th>
                         <th>ĐỐI KHÁNG</th>
                         <th>QUYỀN CÁ NHÂN</th>
                         <th>QUYỀN ĐÔI</th>
@@ -104,7 +100,7 @@
                     </tr>
                 </thead>
                 <tbody id="tbData">
-                    <tr><td colspan="12" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+                    <tr><td colspan="10" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -112,7 +108,7 @@
 </div>
 
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0f8TgBhvr5ML6qJkoqsO_abo9ZKzWEDDdz5ibOQHaQzGIVgfaAUjyH_-686F2R8px/exec?action=getRegistrations";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3yJRDC9vT8bgiKFxz49x9pEpVNMroJcrWJc-_7xpHei8KGOHjq_sq5VerzrPFrYXt/exec";
     let registrationData = [];
 
     window.onload = function() {
@@ -131,7 +127,6 @@
         if (!val) return '';
         let strVal = String(val).trim();
         if (!strVal) return '';
-
         if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(strVal) || /^\d{4}$/.test(strVal)) return strVal;
 
         let cleanedStr = strVal.replace(/\s*\(.*?\)/, '');
@@ -142,7 +137,6 @@
             let year = d.getFullYear();
             return `${day}/${month}/${year}`;
         }
-
         return strVal;
     }
 
@@ -150,22 +144,25 @@
         const status = document.getElementById('syncStatus');
         const icon = document.getElementById('syncIcon');
         if (registrationData.length === 0 || isManual) {
-            document.getElementById('tbData').innerHTML = '<tr><td colspan="12" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+            document.getElementById('tbData').innerHTML = '<tr><td colspan="10" class="empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
         }
         icon.classList.add('fa-spin');
         status.innerText = 'Đang đồng bộ...';
 
         try {
-            const res = await fetch(SCRIPT_URL);
+            // Truyền tham số ?action=list để Code.gs trả đúng danh sách từ sheet Dangky
+            const res = await fetch(`${SCRIPT_URL}?action=list`);
             const data = await res.json();
             if (data.status === "success") {
                 registrationData = data.data || [];
                 localStorage.setItem("CACHE_DATA", JSON.stringify(registrationData));
                 render(registrationData);
                 status.innerText = 'Đã cập nhật mới nhất';
-            } else { throw new Error(); }
+            } else {
+                throw new Error(data.message || "Lỗi API");
+            }
         } catch (e) {
-            document.getElementById('tbData').innerHTML = `<tr><td colspan="12" class="empty-row" style="color: red;">Không thể tải dữ liệu!</td></tr>`;
+            document.getElementById('tbData').innerHTML = `<tr><td colspan="10" class="empty-row" style="color: red;">Không thể tải dữ liệu!</td></tr>`;
             status.innerText = 'Lỗi đồng bộ';
         } finally {
             icon.classList.remove('fa-spin');
@@ -174,8 +171,8 @@
 
     function render(data) {
         const tbody = document.getElementById('tbData');
-        if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="12" class="empty-row">Chưa có dữ liệu đăng ký.</td></tr>';
+        if (!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" class="empty-row">Chưa có dữ liệu đăng ký.</td></tr>';
             document.getElementById('statTotal').innerText = 0;
             document.getElementById('statMale').innerText = 0;
             document.getElementById('statFemale').innerText = 0;
@@ -196,11 +193,9 @@
                 <tr>
                     <td class="stt-col">${idx + 1}</td>
                     <td><span class="badge-club">${item.club || ''}</span></td>
-                    <td class="code-val">${item.id || ''}</td>
                     <td><strong>${item.name || ''}</strong></td>
                     <td class="text-center">${formatDate(item.birthYear)}</td>
                     <td class="text-center">${item.gender || ''}</td>
-                    <td class="text-center">${item.rank || ''}</td>
                     <td>${item.doiKhang || ''}</td>
                     <td>${item.quyenCaNhan || ''}</td>
                     <td>${item.quyenDoi || ''}</td>
@@ -223,22 +218,20 @@
         }
 
         const headers = [
-            "STT", "ĐƠN VỊ / CLB", "MÃ HỘI VIÊN", "HỌ TÊN", "NĂM SINH", 
-            "GIỚI TÍNH", "CẤP / ĐẲNG", "ĐỐI KHÁNG", "QUYỀN CÁ NHÂN", 
+            "STT", "CÂU LẠC BỘ", "HỌ TÊN", "NĂM SINH", 
+            "GIỚI TÍNH", "ĐỐI KHÁNG", "QUYỀN CÁ NHÂN", 
             "QUYỀN ĐÔI", "QUYỀN ĐỒNG ĐỘI", "BIỂU DIỄN ĐỒNG ĐỘI"
         ];
 
         const rows = registrationData.map((item, i) => [
             i + 1,
             item.club || '',
-            item.id || '',
             item.name || '',
             formatDate(item.birthYear),
             item.gender || '',
-            item.rank || '',
             item.doiKhang || '',
             item.quyenCaNhan || '',
-            item.quyenDoi || '---',
+            item.quyenDoi || '',
             item.quyenDongDoi || '',
             item.bieuDienDongDoi || ''
         ]);
@@ -247,9 +240,9 @@
         const ws = XLSX.utils.aoa_to_sheet(wsData);
 
         ws['!cols'] = [
-            { wch: 6 }, { wch: 20 }, { wch: 15 }, { wch: 22 }, 
-            { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 18 }, 
-            { wch: 18 }, { wch: 15 }, { wch: 18 }, { wch: 20 }
+            { wch: 6 }, { wch: 22 }, { wch: 24 }, { wch: 12 }, 
+            { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 15 }, 
+            { wch: 18 }, { wch: 20 }
         ];
 
         const wb = XLSX.utils.book_new();
